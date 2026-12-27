@@ -18,7 +18,7 @@ if(uWx.x>0.){float up=smoothstep(.38,.78,wn.y+(n-.5)*.35)*(1.-min(1.,metalnessFa
 }
 if(uWx.y>0.){float up=smoothstep(.2,.8,wn.y)*uWx.y,pud=smoothstep(.66,.76,wxn(wp.xz*.22)+.1*n)*(step(wp.y,.1)+step(.94,wp.y)*step(wp.y,1.06));diffuseColor.rgb*=mix(1.,.56-.2*pud,max(up,.45*uWx.y));roughnessFactor=mix(roughnessFactor,mix(.5,.24,pud),up);if(pud>.2&&wn.y>.6)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),pud*.8));}}}
 #endif`;
-const KIND = { clear: [0, 0, 0, 1], cloudy: [0, 0, 1, 1.6, .86], fog: [0, .25, 1, 9, .84], rain: [0, 1, 1, 3, .56], snow: [1, 0, 1, 3.6, .95] }; WX.KIND = KIND;
+const KIND = { clear: [0, 0, 0, 1], cloudy: [0, 0, 1, 2.2, .86], fog: [0, .25, 1, 25, .84], rain: [0, 1, 1, 7, .56], snow: [1, 0, 1, 9, .95] }; WX.KIND = KIND;
 WX.set = k => { const q = KIND[k] || KIND.clear; WX.kind = KIND[k] ? k : 'clear'; u[0] = q[0]; u[1] = q[1]; WX.ov = q[2]; WX.fog = q[3]; WX.dk = q[4] || 1; if (WX.flakes) { WX.flakes.visible = k === 'snow'; WX.drops.visible = k === 'rain'; } };
 /* flakes and drops live in a box that goes along with the eye */
 WX.build = scene => { const B = 'const vec3 B=vec3(46.,24.,46.);', un = { t: { value: 0 }, c: { value: new THREE.Vector3() }, l: { value: 1 }, h: { value: 800 } }; WX.un = un; const rnd = Math.random, n = 9000, p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = rnd() * 46; p[i * 3 + 1] = rnd() * 24; p[i * 3 + 2] = rnd() * 46; s[i] = rnd(); }
