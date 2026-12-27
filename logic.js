@@ -172,8 +172,8 @@ function ready(e, q) { const b = T.lb[e], n = NB(e); if (b.sbl) { if (b.dir === 
   else if (!b.dir && !b.req && !b.ask && !b.clr && !(T.t < b.hush)) { b.req = T.t; T.buzz = T.t; say(n, `${ME}, may I send train ${q.no} on ${LN(e)}?`, 'phone'); on.phone && on.phone(n); on.bell && on.bell(e); } return false; }
 /* for the desk: the two arrows and the lamps. [colour, flashes] */
 X.arrow = (e, d) => { const b = T.lb[e]; if (b.clr) return ['white', 1]; if (d === 'out') { if (b.ask) return ['white', 1]; if (b.dir !== 'out') return ['', 0]; return b.ret ? ['white', 1] : b.st === 'occ' ? ['red', 0] : ['white', 0]; } if (b.req) return ['white', 1]; if (b.dir !== 'in') return ['', 0]; return b.ret ? ['white', 1] : b.st !== 'free' ? ['red', 0] : b.sg ? ['red', 1] : ['white', 0]; };
-/* the old block with three fields, as towards Siewierz: all white at rest. Poz turns red once the permission is given, Po joins it when the start of block is given for the train, the end of block turns both white again */
-X.tri = e => { const b = T.lb[e], W_ = ['white', 0], R_ = ['red', 0]; return { po: b.dir === 'out' && b.po || b.dir === 'in' && b.st !== 'free' ? R_ : W_, poz: b.dir ? b.ret ? ['red', 1] : R_ : b.ask || b.req ? ['white', 1] : W_, ko: W_ }; };
+/* the old block with three fields, as towards Siewierz: all white at rest. Poz turns red once the permission is given, Po joins it when the start of block is given for the train, and Ko when the train has arrived complete. With all three red the Ko button turns them white again */
+X.tri = e => { const b = T.lb[e], W_ = ['white', 0], R_ = ['red', 0]; return { po: b.dir === 'out' && b.po || b.dir === 'in' && b.st !== 'free' ? R_ : W_, poz: b.dir ? b.ret ? ['red', 1] : R_ : b.ask || b.req ? ['white', 1] : W_, ko: X.koLamp(e) ? R_ : W_ }; };
 X.pwl = e => T.lb[e].dir === 'out' && !!T.lb[e].pw; X.koLamp = e => T.lb[e].st === 'arr' && T.t >= (T.lb[e].la || 0);
 
 /* ---------- vehicles ---------- */
