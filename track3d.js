@@ -76,7 +76,7 @@ T.lay = (scene, o) => { const O = { mrust: buf(), mshine: buf() }, CK = new Map(
   // v = 1 the plus leg (A) is set, -1 the minus leg (B), anything between while it runs
   R.set = (i, v) => { const w = (v + 1) / 2; U.value[i] = PT[i].up > 0 ? 1 - w : w; }; T.many(scene, T.motor, list.filter(q => q.kind === 'motor').map(q => q.m)); T.many(scene, T.frogPlate, list.filter(q => q.kind === 'frog').map(q => q.m)); return R; };
 /* many copies of a model that a function builds into a pile */
-T.many = (scene, f, at, o) => { if (!at.length) return []; const p = new Pile(); f(p); return [...p.m].map(([m, l]) => K.inst(scene, K.join(l), m, at, Object.assign({ cast: true }, o))); };
+T.many = (scene, f, at, o) => { if (!at.length) return []; const p = new Pile(); f(p); return [...p.m].flatMap(([m, l]) => { const g = K.join(l); return at.length > 5 ? K.spread(scene, g, m, at, Object.assign({ cast: true, size: 220, end: K.reach(g) }, o)) : K.inst(scene, g, m, at, Object.assign({ cast: true }, o)); }); };
 T.frogPlate = p => { p.box(-1.1, 1.1, BASE - .004, BASE + .006, -.2, .2, X.rust(), .5); for (let i = 0; i < 4; i++) p.box(-.8 + i * .5, -.74 + i * .5, BASE, BASE + .05, -.1, .1, X.cast()); };
 
 /* ---------- switch motor: cast box with a lid, crank hole, cable ---------- */
