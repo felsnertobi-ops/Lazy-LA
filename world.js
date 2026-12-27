@@ -4,7 +4,7 @@
 const { V, rnd, tex, mat, S, Pile, M, inst, noise, blot } = K, W = window.World = {}, T3 = window.Track;
 /* tracks beside the box, seen from the window from near to far. The two pairs of main lines, then the yard. */
 /* the season: picked in the menu, or by today's date */
-const SE = W.season = (window.START && window.START.season) || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()]; W.seasonG = { winter: [1.3, .93, .78], spring: [.92, 1.12, .78], summer: [.84, 1.02, .70], autumn: [1, 1, 1] }[SE];
+const SE = W.season = (window.START && window.START.season) || ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][new Date().getMonth()]; W.seasonG = { winter: [1.2, .91, 1.35], spring: [.92, 1.12, .78], summer: [.84, 1.02, .70], autumn: [1, 1, 1] }[SE];
 const LEAF = { summer: [['#4f6b2c', '#5b7631', '#48632a', '#667f38', '#557030'], ['#566f2e', '#627c36', '#4d682b'], ['#6f8a3c', '#7d9444', '#668238']], spring: [['#7d9a3c', '#8aa544', '#6f8f3a', '#97ad4a'], ['#83a040', '#74953a', '#8fa848'], ['#93ad4c', '#a0b655', '#86a344']], winter: [['#b0a294', '#a09386', '#bcae9f', '#978a7d'], ['#a39488', '#af9f90', '#95887b'], ['#b8aaa0', '#c4b6ad', '#a99c92']] }[SE];
 const REAL = () => PLAN.st.real && window.WORLD_ZW; const P = PLAN, N = P.nodes, ST = P.steps, TOP = W.TOP = .42, ULTRA = !!(window.START && window.START.gfx > 2), NEAR = W.NEAR = [1100, 2700, 2700, 2700][window.START ? window.START.gfx : 1] || 2700; // so far reach the good models of the track
 W.build = scene => { const p = new Pile();
