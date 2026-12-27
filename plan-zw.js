@@ -104,6 +104,9 @@ T144|35,7 37,9 41.8,9|bu
 T150|36,7 37,6 41.8,6|bu
 T146|37,7 38,8 41.8,8|bu
 T124|14,2 15,1 18.8,1|bu
+T160x|48,4 49,4|bh
+T71x|12,23 14,23|bh
+T16x|65,16 67,16|bh
 `.trim().split('\n').map(l => { const [n, p, f] = l.split('|'), m = (f || '').match(/~(\w+)/); return { n, p: pt(p), f: (f || '').replace(/~\w+/, ''), c: m && m[1] }; });
 /* only on the desk: plain brown rail that leads nowhere here */
 P.deco = ['9,14 12,14', '9,13 12,13', '11,23 14,23', '16,23 17,23', '12.6,21 13,21', '37.2,20 43.8,20', '34,13 35,12', '52,12 53,13', '31,4 30,5', '29,4 29.5,3.5', '43,4 44,5 48,5', '44,4 45,3 48,3', '65,16 67,16', '18.5,16.5 18.5,19.5', '17.5,17.5 17.5,19.5'];
@@ -137,6 +140,8 @@ w(`4,22=-3600; 9,22=-1100; 10,22=-900; 11,22=-760; 12,22=-540; 13,22=-480; 16,22
 36,5=170,104,.55; 42,5=345,190,.3; 37,9=230,89.8,.02; 41.8,9=420,136,.27; 37,6=215,111,.3; 41.8,6=392,162,.3; 38,8=225,106,.27; 41.8,8=400,154,.27
 15,1=-930,37.3,.01; 18.8,1=-585,36.6`);
 W['34,7T152'] = [95, 73, .27]; W['35,7T144'] = [150, 89, .25]; W['36,7T150'] = [178, 97.4, .27]; W['37,7T146'] = [192, 101, .26]; W['14,2T124'] = [-1006, 31.4, .02];
+/* the sidings go on beyond the desk: to the steelworks, to the cotton mill, to the works at 11 Listopada street */
+W['49,4'] = [372, 440, 1.75]; W['12,23'] = [-700, -205, .13]; W['67,16'] = [2320, -118, -.52];
 P.W = W; P.curve = CURVE;
 const eps = 1e-6, key = (x, y) => (Math.round(x * 10) / 10) + ',' + (Math.round(y * 10) / 10);
 /* split every line into single tiles */
@@ -178,7 +183,7 @@ sigs('26 39,19;25 39,18;44 34,15;43 33,14;22 43,18;23 43,19;15 54,18;19 52,14;17
 P.auto = [];
 /* automatic block signals on the line, at their real kilometre: the name is the kilometre, it2719 stands at 271.9. On the desk every block has its own half of a strip */
 P.line = 'it2213 68.5,15 L;it2199 69,15 L;it2183 69.5,15 L;it2161 70,15 L;it2141 70.5,15 L;it2719 68.5,14 L;it2707 69,14 L;it2693 69.5,14 L;it2677 70,14 L;it2665 70.5,14 L;it2718 68.5,13 R;it2706 69,13 R;it2692 69.5,13 R;it2676 70,13 R;it2206 68.5,12 R;it2182 69,12 R;it2162 69.5,12 R;it2142 70,12 R'.split(';').map(q => q.split(' '));
-P.exits = { Z3: '72,15', Z1: '72,14', Z2: '72,13', Z4: '72,12', B3: '3,15', B1: '14,14', B2: '14,13', B4: '3,12', B5: '4,22', SH: '42,7', K23: '18.5,16.5', K25: '17.5,17.5', T23x: '18.5,19.5', T25x: '17.5,19.5' };
+P.exits = { Z3: '72,15', Z1: '72,14', Z2: '72,13', Z4: '72,12', B3: '3,15', B1: '14,14', B2: '14,13', B4: '3,12', B5: '4,22', SH: '42,7', CM: '49,4', PB: '12,23', ZB: '67,16', K23: '18.5,16.5', K25: '17.5,17.5', T23x: '18.5,19.5', T25x: '17.5,19.5' };
 P.limit = { L: ['5,15', '5,12', '20,14', '20,13', '10,22'], R: ['67,15', '67,14', '67,13', '67,12'] };
 const CUTS = ['8,15', '25,15', '8,22', ...['68.5', '69', '69.5', '70', '70.5'].flatMap(x => [12, 13, 14, 15].map(y => x + ',' + y)), '40,4', '36,4', '30,9'];
 /* ---------- track circuits ---------- */
@@ -203,6 +208,7 @@ for (const s of S) { const a = N.get(s.a), b = N.get(s.b); if (a.o === undefined
 /* names of the tracks, as the orders use them */
 P.track = {}; const tr = (n, y, x0, x1) => { const l = S.filter(s => !s.f.includes('u') && ax(s) && N.get(s.a).y === y && N.get(s.b).y === y && N.get(s.a).x >= x0 - eps && N.get(s.b).x <= x1 + eps); if (!l.length) miss.push('track ' + n); P.track[n] = l.map(s => s.i); };
 `1 14 41 46;2 11 41 46;3 15 38 49;4 10 36 51;5 16 38 51;7 17 38 51;13 18 47 51;15 19 47 51;1b 14 33 38;2b 11 35 38;3a 15 16 27;4a 12 13 21;S 17 24 29;21 22 17 18;104 11 15 21;106 10 15 21;108 9 15 21;110 8 14 20;112 7 14 20;114 6 14 20;116 5 14 20;118 4 14 20;120 3 14 20;122 2 14 20;140 11 29 33;132 11 3 5;134 10 4 6;12 13 51 53;14 12 51 52;16 13 33 36;18 12 35 36;31 18 29 33;33 19 33 34;160 4 35 48;148 7 34 42`.split(';').forEach(q => { const [n, ...a] = q.trim().split(' '); tr(n, ...a.map(Number)); });
+P.track['702'] = S.filter(s => s.line === 'T21' && N.get(s.a).x >= 39).map(s => s.i);
 /* where passengers get on: track : [left end, right end] of the platform in metres */
 P.plat = { 1: [735, 992], 2: [735, 1002], 4: [600, 950], 7: [1003, 1199] }; P.platNo = { 1: 2, 2: 2, 4: 1, 7: 3 };
 /* platforms, measured on the map: from, to, near edge, far edge, name */
@@ -219,11 +225,14 @@ P.st = { id: 'ZW', code: 'ZW', name: 'Zawiercie ZW', short: 'Zawiercie', town: '
   link: { B1: 'Z1', B2: 'Z2', B3: 'Z3', B4: 'Z4' },
   blk: { Wbl3L: ['ask', 'B3'], Poz3L: ['give', 'B3'], KoW: ['end', 'B3'], dPo3L: ['take', 'B3'], dKoW: ['force', 'B3'], Wbl4L: ['ask', 'B4'], Poz4L: ['give', 'B4'], KoR: ['end', 'B4'], dPo4L: ['take', 'B4'], dKoR: ['force', 'B4'], Po1S: ['po', 'B5'], Poz1S: ['give', 'B5'], KoU: ['end', 'B5'], dPo1S: ['take', 'B5'], dKoU: ['force', 'B5'],
     NO2L: ['no', 'B2'], NO1GW: ['no', 'Z3'], NO1M: ['no', 'Z1'] },
-  place: { SH: 'the sidings behind the box' }, shed: 'SH',
-  /* customers. The sidings and the steelworks are real, what goes in and out is made up. s = seconds a wagon, r = wagon loads an hour */
-  biz: { steel: { n: 'the steelworks', t: 'SH', exit: 1, max: 9, s: 45, in: { scrap: { cap: 24, r: 3.2 }, coke: { cap: 14, r: 1.4 } }, out: { steel: { cap: 14, r: 2.2 } } },
-    build: { n: 'the building materials yard', t: '160', max: 3, s: 120, in: { gravel: { cap: 9, r: 1.4 } }, out: { beams: { cap: 6, r: .8 } } },
-    load: { n: 'the public loading yard', t: '15', max: 9, s: 105, in: { coal: { cap: 11, r: 1.5 }, goods: { cap: 10, r: 1.5 } }, out: { glass: { cap: 9, r: 1.3 } } } }, homes: ['140', '122'], dead: ['12', '14', '16', '18', '31', '33', '140', '132', '134', '160', '148'], east: Y, west: Y, near: [], yard: Y.slice(0, 9), cuts: Y.slice(1, 6),
+  place: { SH: 'the PKP tracks behind the box', CM: 'the steelworks, track 160', PB: 'the cotton mill siding', ZB: 'the ZZPB siding' }, shed: 'SH',
+  /* customers: the sidings the desk names. CMC Poland has its siding from track 160. The cotton mill Przyjaźń was a joint works of Poland and East Germany and closed after 2008, here it still runs. The old ZZPB siding: today the B-D works. What comes and goes, and how much, is made up. s = seconds a wagon, r = wagon loads an hour, x = invented customer, only with the option */
+  biz: { cmc: { n: 'the steelworks CMC', t: 'CM', exit: 1, via: 'over track 160', max: 9, s: 40, in: { scrap: { cap: 26, r: 3.6 } }, out: { steel: { cap: 16, r: 2.6 } } },
+    mill: { n: 'the cotton mill Przyjaźń', t: 'PB', exit: 1, via: 'siding at Tm71', max: 5, s: 80, in: { cotton: { cap: 9, r: 1.0 } }, out: { yarn: { cap: 8, r: .9 } } },
+    bd: { n: 'the B-D works, siding ZZPB', t: 'ZB', exit: 1, via: 'siding at Tm1', max: 5, s: 80, in: { steel: { cap: 9, r: 1.0 } }, out: { pipes: { cap: 8, r: .9 } } },
+    coal: { n: 'the coal store', t: '140', max: 9, s: 100, in: { coal: { cap: 14, r: 1.7 } } },
+    zsdd: { n: 'the ZSDD siding', t: '702', max: 4, s: 110, in: { goods: { cap: 6, r: .7 } } },
+    load: { n: 'the public loading yard', t: '15', x: 1, max: 9, s: 105, in: { coal: { cap: 11, r: 1.5 }, goods: { cap: 10, r: 1.5 } }, out: { glass: { cap: 9, r: 1.3 } } } }, homes: ['122', '18'], dead: ['12', '14', '16', '18', '31', '33', '702', '140', '132', '134', '160', '148'], east: Y, west: Y, near: [], yard: Y.slice(0, 9), cuts: Y.slice(1, 6),
   shedBusy: (T, S, X) => T.cons.some(c => c.steps.some(i => (S[i].line === 'T106' && S[i].x0 > -180 || S[i].line === 'T148') )), cutBusy: (T, S, X) => T.cons.some(c => c.steps.some(i => S[i].x0 > -420 && S[i].x1 < -90 && S[i].z(S[i].x0) > -17)),
   busy: (e, X, T) => e === 'B4' ? !['4a', ...Y].some(t => X.trackFree(t)) : e === 'B3' ? !['3', '5', '7'].some(t => X.trackFree(t)) : e === 'B5' ? !['5', '7'].some(t => X.trackFree(t)) || T.cons.some(c => c.train && c.tt && c.tt.to && c.tt.to[0] === 'B5' && !c.on) : false,
   /* line 182 to Siewierz and Tarnowskie Góry, on top of the common timetable */
