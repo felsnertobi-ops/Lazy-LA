@@ -213,7 +213,11 @@ P.st = { id: 'ZW', code: 'ZW', name: 'Zawiercie ZW', short: 'Zawiercie', town: '
   link: { B1: 'Z1', B2: 'Z2', B3: 'Z3', B4: 'Z4' },
   blk: { Wbl3L: ['ask', 'B3'], Poz3L: ['give', 'B3'], KoW: ['end', 'B3'], dPo3L: ['take', 'B3'], dKoW: ['force', 'B3'], Wbl4L: ['ask', 'B4'], Poz4L: ['give', 'B4'], KoR: ['end', 'B4'], dPo4L: ['take', 'B4'], dKoR: ['force', 'B4'], Po1S: ['po', 'B5'], Poz1S: ['give', 'B5'], KoU: ['end', 'B5'], dPo1S: ['take', 'B5'], dKoU: ['force', 'B5'],
     NO2L: ['no', 'B2'], NO1GW: ['no', 'Z3'], NO1M: ['no', 'Z1'] },
-  place: { SH: 'the sidings behind the box' }, shed: 'SH', homes: ['140', '122'], dead: ['12', '14', '16', '18', '31', '33', '140', '132', '134', '160', '148'], east: Y, west: Y, near: [], yard: Y.slice(0, 9), cuts: Y.slice(1, 6),
+  place: { SH: 'the sidings behind the box' }, shed: 'SH',
+  /* customers. The sidings and the steelworks are real, what goes in and out is made up. s = seconds a wagon, r = wagon loads an hour */
+  biz: { steel: { n: 'the steelworks', t: 'SH', exit: 1, max: 9, s: 45, in: { scrap: { cap: 24, r: 3.2 }, coke: { cap: 14, r: 1.4 } }, out: { steel: { cap: 14, r: 2.2 } } },
+    build: { n: 'the building materials yard', t: '160', max: 3, s: 120, in: { gravel: { cap: 9, r: 1.4 } }, out: { beams: { cap: 6, r: .8 } } },
+    load: { n: 'the public loading yard', t: '15', max: 9, s: 105, in: { coal: { cap: 11, r: 1.5 }, goods: { cap: 10, r: 1.5 } }, out: { glass: { cap: 9, r: 1.3 } } } }, homes: ['140', '122'], dead: ['12', '14', '16', '18', '31', '33', '140', '132', '134', '160', '148'], east: Y, west: Y, near: [], yard: Y.slice(0, 9), cuts: Y.slice(1, 6),
   shedBusy: (T, S, X) => T.cons.some(c => c.steps.some(i => (S[i].line === 'T106' && S[i].x0 > -180 || S[i].line === 'T148') )), cutBusy: (T, S, X) => T.cons.some(c => c.steps.some(i => S[i].x0 > -420 && S[i].x1 < -90 && S[i].z(S[i].x0) > -17)),
   busy: (e, X, T) => e === 'B4' ? !['4a', ...Y].some(t => X.trackFree(t)) : e === 'B3' ? !['3', '5', '7'].some(t => X.trackFree(t)) : e === 'B5' ? !['5', '7'].some(t => X.trackFree(t)) || T.cons.some(c => c.train && c.tt && c.tt.to && c.tt.to[0] === 'B5' && !c.on) : false,
   /* line 182 to Siewierz and Tarnowskie Góry, on top of the common timetable */
