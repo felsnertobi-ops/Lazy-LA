@@ -1,29 +1,38 @@
-/* Two boxes, two players. Everybody runs their own station; only what goes through the block wires and the telephone travels.
-   Messages can get lost on the way, so each one carries a number, is sent again until it is confirmed, and is used only once and in order. */
+/* Two boxes, two players. The host sets up the whole game and sends a link; whoever opens it is the guest and gets the other box with the same settings.
+   Everybody runs their own station. Only what goes through the block wires, the telephone and the clock travels.
+   What must not get lost (block, trains, telephone) carries a number, is sent again until it is confirmed, and is used only once and in order. */
 (function () {
 'use strict';
-const N = window.NET = { room: null, me: null, people: [], mate: null, name: 'Player', group: 'main', st: '', since: 0, seed: 0, on: () => {} };
-const clean = (s, n) => String(s == null ? '' : s).slice(0, n); let base = null, off = [], out = [], sn = 0, got = 0, hold = new Map(), sid = Math.random().toString(36).slice(2, 9), clock = null;
-N.use = async () => { if (N.asked) return N.asked; return N.asked = (async () => { try { base = window.claude && window.claude.use ? await window.claude.use('room') : null; } catch (e) { base = null; } if (!base && window.P2P && !window.claude) try { base = await window.P2P.use(); N.direct = !!base; } catch (e) { base = null; } return !!base; })(); };
-const pres = o => { if (N.room) N.room.presence(o).catch(() => {}); };
-N.tell = o => pres(o);
-/* a group has its own room. Without a place yet you only look who is there */
-N.enter = async group => { if (!base) return false; for (const f of off) try { f(); } catch (e) {} off = []; if (N.room && N.room.leave) try { N.room.leave(); } catch (e) {} N.people = []; drop(); N.group = group || 'main'; try { N.room = await base.join('lazy-' + N.group.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)); } catch (e) { N.room = base; }
-  if (N.room && N.room.state) { N.room.onstate = () => N.on('people'); }
-  const lis = (t, f) => off.push(N.room.on(t, m => { if (m.sameTab) return; try { f(m, m.data && typeof m.data === 'object' ? m.data : {}); } catch (e) { console.warn(e); } }));
-  lis('a', (m, d) => { if (N.mate && m.peer === N.mate.id && d.s === sid) out = out.filter(q => q.i > d.i); });
-  lis('m', (m, d) => { if (!N.mate || m.peer !== N.mate.id || d.to !== N.me || !Array.isArray(d.l)) return; if (N.mate.sid !== d.s) { N.mate.sid = d.s; got = 0; hold.clear(); } for (const q of d.l.slice(0, 40)) if (q && +q.i > got) hold.set(+q.i, q.d); while (hold.has(got + 1)) { const x = hold.get(++got); hold.delete(got); if (x && typeof x === 'object') N.on('msg', x); } N.room.emit('a', { s: d.s, i: got }).catch(() => {}); });
-  lis('c', (m, d) => { if (N.mate && m.peer === N.mate.id && Number.isFinite(+d.t)) { clock = { t: +d.t, v: Math.max(0, Math.min(5, +d.v || 1)), at: performance.now() }; N.on('clock', clock); } });
-  off.push(N.room.onPeers(c => { N.people = c.peers.filter(p => p.kind !== 'agent').map(p => { const q = p.presence || {}; return { id: p.peer, me: !!p.sameTab, name: clean(q.name || 'Somebody', 20), st: q.st === 'LA' || q.st === 'ZW' ? q.st : '', since: +q.since || 0, seed: +q.seed || 1, t: +q.t || 0 }; }); const me = N.people.find(p => p.me); if (me) N.me = me.id; pair(); N.on('people'); }));
-  pres({ name: N.name, st: N.st, since: N.since, seed: N.seed }); return true; };
-/* who sits in the other box: the one who has been there longest. The same for him, so both must agree on each other */
-const first = st => N.people.filter(p => p.st === st).sort((a, b) => a.since - b.since || (a.id < b.id ? -1 : 1))[0];
-function pair() { const o = N.st && first(N.st === 'LA' ? 'ZW' : 'LA'), mine = N.st && first(N.st), m = o && mine && mine.me ? o : null; N.taken = !!(mine && !mine.me); if (m && N.mate && m.id === N.mate.id) { Object.assign(N.mate, { name: m.name }); return; } if (!m && !N.mate) return; const old = N.mate; if (old) { drop(); N.on('left', old); } if (m) { N.mate = Object.assign({}, m); N.on('mate', N.mate); } }
-function drop() { N.mate = null; out = []; sn = 0; got = 0; hold.clear(); clock = null; sid = Math.random().toString(36).slice(2, 9); }
-N.sit = (st, seed) => { N.st = st; N.since = Date.now(); N.seed = seed; pres({ name: N.name, st, since: N.since, seed }); pair(); };
-N.older = () => N.mate && (N.since < N.mate.since || N.since === N.mate.since && N.me < N.mate.id);
-let sent = 0; const flush = () => { if (!N.mate || !out.length) return; sent = performance.now(); const l = []; let n = 0; for (const q of out) { n += JSON.stringify(q).length; if (n > 3200 && l.length) break; l.push(q); } N.room.emit('m', { to: N.mate.id, s: sid, l }).catch(e => { if (e && e.code === 'not_permitted') N.denied = 1; }); };
-N.send = d => { if (!N.mate) return; out.push({ i: ++sn, d }); flush(); };
-setInterval(() => { if (out.length && performance.now() - sent > 900) flush(); }, 300);
-N.clock = (t, v) => { if (N.mate) N.room.emit('c', { t: Math.round(t * 10) / 10, v }).catch(() => {}); };
+const V = 3, N = window.NET = { role: '', state: '', name: '', code: '', cfg: null, mate: null, on: () => {} }, clean = (s, n) => String(s == null ? '' : s).slice(0, n), rid = () => Math.random().toString(36).slice(2, 10);
+const uid = rid(); let gid = ''; try { gid = localStorage.getItem('lazy.gid') || ''; if (!gid) localStorage.setItem('lazy.gid', gid = rid() + rid()); } catch (e) { gid = rid(); }
+let wire = null, line = false, mine = { uid, name: '', ready: false, sd: 0 }, his = null, cutT = 0, seatG = '', out = [], sn = 0, got = 0, hold = new Map(), sent = 0;
+/* only on its own website: on claude.ai the browsers may not talk to each other */
+N.web = !window.claude && !!window.P2P && /^https?:$/.test(location.protocol);
+N.link = () => location.origin + location.pathname + '?join=' + encodeURIComponent(N.code);
+const setS = s => { if (N.state === s) return; N.state = s; N.on('state', s); }, me = () => Object.assign({ k: 'p' }, mine, N.role === 'host' ? { cfg: N.cfg } : {});
+const wipe = () => { out = []; sn = 0; got = 0; hold.clear(); };
+function drop(why) { clearTimeout(cutT); cutT = 0; const old = N.mate; N.mate = null; wipe(); if (old) N.on('left', old, why); }
+/* both sit at their desks in the same shift: coupled */
+function pair() { const ok = line && his && his.ready && mine.ready && his.sd === mine.sd; if (N.mate && (!his || his.uid !== N.mate.uid || his.sd !== N.mate.sd || mine.sd !== N.mate.sd || !his.ready)) drop(his && his.uid === N.mate.uid ? 'shift' : 'new'); if (ok && !N.mate) { wipe(); N.mate = { uid: his.uid, sd: his.sd, name: his.name }; N.on('mate', N.mate); } }
+function data(m) { if (m.k === 'p') { his = { uid: clean(m.uid, 20), name: clean(m.name, 20) || N.fr || 'Your friend', ready: !!m.ready, sd: +m.sd || 0 }; if (N.role === 'guest' && m.cfg && typeof m.cfg === 'object') { /* another shift: its clock counts from now on */ if (Number.isFinite(+m.cfg.t) && (!N.time || !N.cfg || N.cfg.sd !== m.cfg.sd)) N.time = { t: +m.cfg.t, v: Math.max(0, Math.min(5, +m.cfg.v || 1)), at: performance.now() }; N.cfg = m.cfg; N.on('cfg', m.cfg); } pair(); N.on('state', N.state); return; }
+  if (m.k === 'c') { if (N.role === 'guest' && Number.isFinite(+m.t)) { N.time = { t: +m.t, v: Math.max(0, Math.min(5, +m.v || 1)), at: performance.now() }; N.on('clock', N.time); } return; }
+  if (!N.mate) return; if (m.k === 'a') { if (m.sd === N.mate.sd) out = out.filter(q => q.i > +m.i); return; }
+  if (m.k === 'm' && m.sd === N.mate.sd && Array.isArray(m.l)) { for (const q of m.l.slice(0, 60)) if (q && +q.i > got) hold.set(+q.i, q.d); while (hold.has(got + 1)) { const x = hold.get(++got); hold.delete(got); if (x && typeof x === 'object') N.on('msg', x); } wire.send({ k: 'a', sd: N.mate.sd, i: got }); } }
+/* a short break in the line is no reason to send anybody home: the computer takes over only after a while */
+const up = () => { line = true; clearTimeout(cutT); cutT = 0; wire.send(me()); setS('on'); pair(); flush(); }, down = () => { line = false; if (N.mate && !cutT) cutT = setTimeout(() => { cutT = 0; his = null; drop('gone'); }, 12000); if (!N.mate) his = null; setS(N.role === 'host' ? 'open' : 'calling'); };
+N.host = async (code, name, cfg) => { if (wire) return true; if (!P2P.can() || !await P2P.ready()) { setS('no'); return false; } N.role = 'host'; N.code = code; mine.name = name; N.cfg = cfg; setS('start'); wire = P2P.host(code, { hello: m => { if (+m.v !== V) return 'old'; if (line && seatG && m.gid !== seatG) return 'full'; seatG = clean(m.gid, 40); return true; }, up, down, data, state: s => { if (!line) setS(s); } }); return true; };
+N.join = async (code, name) => { if (wire) return true; if (!P2P.can() || !await P2P.ready()) { setS('no'); return false; } N.role = 'guest'; N.code = code; mine.name = name; setS('calling'); wire = P2P.join(code, { hi: () => ({ k: 'hi', v: V, gid }), up, down, data, state: s => { if (!line) setS(s); } }); return true; };
+const tell = () => { if (wire && line) wire.send(me()); };
+N.tell = cfg => { N.cfg = cfg; tell(); }; N.rename = n => { mine.name = n; tell(); };
+/* at the desk, in the shift with this number */
+N.sit = sd => { mine.ready = true; mine.sd = sd; tell(); pair(); };
+N.first = () => N.role === 'host';
+/* the host's clock, as it stands now */
+N.now = () => { const q = N.time; return q ? q.t + (performance.now() - q.at) / 1000 * q.v : N.cfg ? N.cfg.t : 0; };
+function flush() { if (!N.mate || !line || !out.length) return; sent = performance.now(); wire.send({ k: 'm', sd: N.mate.sd, l: out.slice(0, 40) }); }
+N.send = d => { if (!N.mate) return; out.push({ i: ++sn, d }); flush(); }; setInterval(() => { if (out.length && performance.now() - sent > 900) flush(); }, 300);
+N.clock = (t, v) => { if (line && N.role === 'host') wire.send({ k: 'c', t: Math.round(t * 10) / 10, v }); };
+addEventListener('pagehide', () => { if (wire) wire.close(); });
+/* back out of the browser's memory: the old line is gone for good */
+addEventListener('pageshow', e => { if (e.persisted && wire) location.reload(); });
 })();
