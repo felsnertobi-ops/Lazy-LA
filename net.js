@@ -3,7 +3,7 @@
    What must not get lost (block, trains, telephone) carries a number, is sent again until it is confirmed, and is used only once and in order. */
 (function () {
 'use strict';
-const V = 3, N = window.NET = { role: '', state: '', name: '', code: '', cfg: null, mate: null, on: () => {} }, clean = (s, n) => String(s == null ? '' : s).slice(0, n), rid = () => Math.random().toString(36).slice(2, 10);
+const V = 4, N = window.NET = { role: '', state: '', name: '', code: '', cfg: null, mate: null, on: () => {} }, clean = (s, n) => String(s == null ? '' : s).slice(0, n), rid = () => Math.random().toString(36).slice(2, 10);
 const uid = rid(); let gid = ''; try { gid = localStorage.getItem('lazy.gid') || ''; if (!gid) localStorage.setItem('lazy.gid', gid = rid() + rid()); } catch (e) { gid = rid(); }
 let wire = null, line = false, mine = { uid, name: '', ready: false, sd: 0 }, his = null, cutT = 0, seatG = '', out = [], sn = 0, got = 0, hold = new Map(), sent = 0;
 /* only on its own website: on claude.ai the browsers may not talk to each other */
